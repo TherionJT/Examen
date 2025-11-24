@@ -1,0 +1,86 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type ApprovalStatistics {
+  aprobadas: Int!
+  montoPromedioAprobado: Float!
+  pendientes: Int!
+  rechazadas: Int!
+  tasaAprobacion: Float!
+  totalSolicitudes: Int!
+}
+
+type LoanApprovalInsightsType {
+  capacidadPrestamoMaxima: Float!
+  estadisticas: ApprovalStatistics!
+  plazoRecomendado: Int!
+  recomendaciones: [String!]!
+}
+
+type LoanDocumentType {
+  esValido: Boolean!
+  estado: String!
+  estadoValidacion: String!
+  fechaSubida: String!
+  id: String!
+  nombreArchivo: String!
+  rutaArchivo: String!
+  tipoDocumento: String!
+}
+
+type LoanRequestType {
+  documentacionCompleta: Boolean!
+  documentos: [LoanDocumentType!]!
+  documentosAprobados: Int!
+  documentosPendientes: Int!
+  estado: String!
+  estadoDetallado: String!
+  fechaSolicitud: String!
+  id: String!
+  ingresoMensual: Float!
+  montoSolicitado: Float!
+  plazoMeses: Int!
+  proposito: String!
+  relacionDeudaIngreso: Float!
+}
+
+type LoanSimulationType {
+  costoFinancieroTotal: Float!
+  cronogramaPagos: [PaymentScheduleType!]!
+  fechaSimulacion: String!
+  id: String!
+  montoSolicitado: Float!
+  pagoMensual: Float!
+  plazoMeses: Int!
+  porcentajeCostoFinanciero: Float!
+  tasaInteresAnual: Float!
+  totalIntereses: Float!
+  totalPagar: Float!
+}
+
+type PaymentScheduleType {
+  capital: Float!
+  fechaPago: String!
+  interes: Float!
+  montoPago: Float!
+  numeroPago: Int!
+  saldoPendiente: Float!
+}
+
+type Query {
+  """
+  Obtiene estadísticas agregadas y recomendaciones de aprobación basadas en todas las solicitudes
+  """
+  loanApprovalInsights(ingresoMensual: Int!): LoanApprovalInsightsType!
+
+  """
+  Obtiene una solicitud de préstamo con análisis de documentación y estado detallado
+  """
+  loanRequestWithDocuments(id: String!): LoanRequestType!
+
+  """
+  Obtiene una simulación de préstamo con análisis financiero y transformación de datos
+  """
+  loanSimulationWithAnalysis(id: String!): LoanSimulationType!
+}

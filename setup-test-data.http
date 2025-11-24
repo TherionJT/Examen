@@ -1,0 +1,33 @@
+### Crear Simulación para Pruebas GraphQL
+POST http://localhost:3000/loan/simulations
+Content-Type: application/json
+
+{
+  "loanAmount": 50000,
+  "months": 36
+}
+
+###
+
+### Crear Solicitud para Pruebas GraphQL
+POST http://localhost:3000/loan/requests
+Content-Type: application/json
+
+{
+  "fullName": "Juan Pérez",
+  "documentNumber": "12345678",
+  "email": "juan@example.com",
+  "phone": "555-1234",
+  "requestedAmount": 50000,
+  "requestedMonths": 36
+}
+
+###
+
+### Verificar Simulaciones (copiar el ID del resultado)
+GET http://localhost:3000/loan/simulations
+
+###
+
+### Verificar Solicitudes (copiar el ID del resultado)
+GET http://localhost:3000/loan/requests

@@ -1,0 +1,159 @@
+### EJEMPLOS DE PRUEBAS - Simulador de Préstamos
+
+## 1. SIMULAR PRÉSTAMO (POST /loan/simulate)
+
+### Ejemplo 1: Préstamo de 10,000 a 12 meses
+POST http://localhost:3000/loan/simulate
+Content-Type: application/json
+
+{
+  "amount": 10000,
+  "months": 12
+}
+
+### Ejemplo 2: Préstamo de 50,000 a 24 meses
+POST http://localhost:3000/loan/simulate
+Content-Type: application/json
+
+{
+  "amount": 50000,
+  "months": 24
+}
+
+### Ejemplo 3: Préstamo de 5,000 a 6 meses
+POST http://localhost:3000/loan/simulate
+Content-Type: application/json
+
+{
+  "amount": 5000,
+  "months": 6
+}
+
+---
+
+## 2. CREAR SOLICITUD (POST /loan/request)
+
+### Usando curl (Windows PowerShell)
+```powershell
+curl.exe -X POST http://localhost:3000/loan/request `
+  -F "fullName=María García López" `
+  -F "documentNumber=87654321" `
+  -F "email=maria.garcia@example.com" `
+  -F "phone=+34612345678" `
+  -F "amount=25000" `
+  -F "months=36"
+```
+
+### Con archivo adjunto
+```powershell
+curl.exe -X POST http://localhost:3000/loan/request `
+  -F "fullName=Carlos Rodríguez" `
+  -F "documentNumber=11223344" `
+  -F "email=carlos@example.com" `
+  -F "phone=+34655443322" `
+  -F "amount=15000" `
+  -F "months=18" `
+  -F "document=@C:\ruta\al\documento.pdf"
+```
+
+---
+
+## 3. OBTENER SOLICITUDES (GET)
+
+### Todas las solicitudes
+GET http://localhost:3000/loan/requests
+
+### Solicitud específica (reemplazar ID)
+GET http://localhost:3000/loan/requests/uuid-de-la-solicitud
+
+---
+
+## CASOS DE PRUEBA
+
+### ✅ Casos Válidos
+
+1. **Monto mínimo permitido:**
+   - amount: 1000, months: 12
+
+2. **Plazo máximo:**
+   - amount: 20000, months: 60
+
+3. **Solicitud completa con todos los datos:**
+   - fullName, documentNumber, email, phone, amount, months, document
+
+### ❌ Casos de Error (para validar)
+
+1. **Monto menor al mínimo:**
+   ```json
+   { "amount": 500, "months": 12 }
+   ```
+   Resultado esperado: Error de validación
+
+2. **Meses fuera de rango:**
+   ```json
+   { "amount": 10000, "months": 70 }
+   ```
+   Resultado esperado: Error de validación
+
+3. **Email inválido en solicitud:**
+   ```json
+   { "email": "correo-invalido" }
+   ```
+   Resultado esperado: Error de validación
+
+4. **Archivo muy grande (>5MB):**
+   Resultado esperado: Error de tamaño de archivo
+
+5. **Tipo de archivo no permitido (.exe, .zip):**
+   Resultado esperado: Error de tipo de archivo
+
+---
+
+## RESPUESTAS ESPERADAS
+
+### Simulación exitosa:
+```json
+{
+  "loanAmount": 10000,
+  "interestRate": 15,
+  "months": 12,
+  "monthlyPayment": 902.58,
+  "totalInterest": 830.96,
+  "totalAmount": 10830.96,
+  "paymentSchedule": [...]
+}
+```
+
+### Solicitud creada exitosamente:
+```json
+{
+  "id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "fullName": "María García López",
+  "documentNumber": "87654321",
+  "email": "maria.garcia@example.com",
+  "phone": "+34612345678",
+  "amount": 25000,
+  "months": 36,
+  "documentPath": "uploads/document-1732464000000-123456789.pdf",
+  "createdAt": "2025-11-24T12:00:00.000Z",
+  "status": "pending"
+}
+```
+
+---
+
+## NOTAS PARA PRUEBAS
+
+1. **Iniciar el servidor:** `npm run start:dev`
+2. **Verificar que corre en:** http://localhost:3000
+3. **Los archivos se guardan en:** `./uploads/`
+4. **Archivos permitidos:** PDF, JPG, JPEG, PNG, DOC, DOCX
+5. **Tamaño máximo:** 5MB
+6. **Los datos se almacenan en memoria** (se pierden al reiniciar)
+
+## HERRAMIENTAS RECOMENDADAS
+
+- **Postman:** Para probar endpoints de forma visual
+- **Thunder Client:** Extensión de VS Code
+- **curl:** Para pruebas desde terminal
+- **Navegador + Fetch API:** Para integración frontend

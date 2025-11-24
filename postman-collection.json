@@ -1,0 +1,603 @@
+{
+  "info": {
+    "name": "Loan Simulator API - Complete CRUD",
+    "description": "Colección completa de endpoints REST para el simulador de préstamos con operaciones CRUD para todas las entidades",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "loan-simulator-crud",
+    "version": "2.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "simulation_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "request_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "payment_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "document_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Loan Simulations",
+      "item": [
+        {
+          "name": "Create Simulation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('simulation_id', response.id);",
+                  "    pm.test('Simulation created successfully', function() {",
+                  "        pm.expect(response).to.have.property('id');",
+                  "        pm.expect(response).to.have.property('monthlyPayment');",
+                  "        pm.expect(response.paymentSchedule).to.be.an('array');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanAmount\": 50000,\n  \"months\": 24\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/loan/simulations",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "simulations"]
+            },
+            "description": "Crea una nueva simulación de préstamo con el monto y plazo especificados. Calcula automáticamente el cronograma de pagos."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Simulations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/simulations",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "simulations"]
+            },
+            "description": "Obtiene todas las simulaciones registradas en el sistema."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Simulation by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/simulations/{{simulation_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "simulations", "{{simulation_id}}"]
+            },
+            "description": "Obtiene una simulación específica por su ID, incluyendo el cronograma de pagos."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Simulation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Simulation updated successfully', function() {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('monthlyPayment');",
+                  "    pm.expect(response.loanAmount).to.equal(60000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanAmount\": 60000,\n  \"months\": 36\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/loan/simulations/{{simulation_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "simulations", "{{simulation_id}}"]
+            },
+            "description": "Actualiza una simulación existente. Recalcula automáticamente el cronograma de pagos."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Simulation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/simulations/{{simulation_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "simulations", "{{simulation_id}}"]
+            },
+            "description": "Elimina una simulación y su cronograma de pagos asociado (CASCADE)."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints para gestión completa de simulaciones de préstamos (CRUD)"
+    },
+    {
+      "name": "2. Loan Requests",
+      "item": [
+        {
+          "name": "Create Loan Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('request_id', response.id);",
+                  "    pm.test('Request created successfully', function() {",
+                  "        pm.expect(response.status).to.equal('pending');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Juan Pérez García\",\n  \"documentNumber\": \"12345678A\",\n  \"email\": \"juan.perez@example.com\",\n  \"phone\": \"+34600123456\",\n  \"requestedAmount\": 50000,\n  \"months\": 24,\n  \"monthlyIncome\": 3500,\n  \"employmentType\": \"permanent\",\n  \"yearsEmployed\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/loan/requests",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests"]
+            },
+            "description": "Crea una nueva solicitud de préstamo con datos personales y laborales."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Loan Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/requests",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests"]
+            },
+            "description": "Obtiene todas las solicitudes de préstamo registradas."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Loan Request by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/requests/{{request_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests", "{{request_id}}"]
+            },
+            "description": "Obtiene una solicitud específica con sus documentos adjuntos."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Loan Request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"approvedAmount\": 45000,\n  \"approvalDate\": \"2025-01-20T10:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/loan/requests/{{request_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests", "{{request_id}}"]
+            },
+            "description": "Actualiza el estado de una solicitud (pending → in_review → approved/rejected)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Loan Request",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/requests/{{request_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests", "{{request_id}}"]
+            },
+            "description": "Elimina una solicitud de préstamo y sus documentos asociados (CASCADE)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Requests by Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/requests/status/pending",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests", "status", "pending"]
+            },
+            "description": "Obtiene solicitudes filtradas por estado (pending, in_review, approved, rejected)."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints para gestión de solicitudes de préstamos con workflow de aprobación"
+    },
+    {
+      "name": "3. Payment Schedules",
+      "item": [
+        {
+          "name": "Get All Payment Schedules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/payment-schedules",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "payment-schedules"]
+            },
+            "description": "Obtiene todos los cronogramas de pago del sistema."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Payment Schedule by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/payment-schedules/{{payment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "payment-schedules", "{{payment_id}}"]
+            },
+            "description": "Obtiene un pago específico del cronograma."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Payment Schedule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment\": 2500.50,\n  \"principal\": 2000.00,\n  \"interest\": 500.50,\n  \"balance\": 45000.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/loan/payment-schedules/{{payment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "payment-schedules", "{{payment_id}}"]
+            },
+            "description": "Actualiza manualmente un pago del cronograma (útil para ajustes o pagos anticipados)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Payment Schedule",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/payment-schedules/{{payment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "payment-schedules", "{{payment_id}}"]
+            },
+            "description": "Elimina un pago específico del cronograma."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Payment Schedules by Simulation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Payment schedules retrieved', function() {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an('array');",
+                  "    if (response.length > 0) {",
+                  "        pm.collectionVariables.set('payment_id', response[0].id);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/simulations/{{simulation_id}}/payment-schedules",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "simulations", "{{simulation_id}}", "payment-schedules"]
+            },
+            "description": "Obtiene todos los pagos de una simulación específica, ordenados por mes."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Pending Payments by Simulation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/simulations/{{simulation_id}}/payment-schedules/pending",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "simulations", "{{simulation_id}}", "payment-schedules", "pending"]
+            },
+            "description": "Obtiene solo los pagos pendientes (balance > 0) de una simulación."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints para gestión de cronogramas de pago con filtros especializados"
+    },
+    {
+      "name": "4. Loan Documents",
+      "item": [
+        {
+          "name": "Upload Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.documents && response.documents.length > 0) {",
+                  "        pm.collectionVariables.set('document_id', response.documents[0].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "documentType",
+                  "value": "identity",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/loan/requests/{{request_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests", "{{request_id}}", "documents"]
+            },
+            "description": "Sube un archivo adjunto a una solicitud. Tipos: identity, income_proof, bank_statement, other."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Documents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/documents",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "documents"]
+            },
+            "description": "Obtiene todos los documentos del sistema."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Document by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/documents/{{document_id}}/detail",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "documents", "{{document_id}}", "detail"]
+            },
+            "description": "Obtiene información detallada de un documento específico."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Document",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originalName\": \"DNI_actualizado.pdf\",\n  \"documentType\": \"identity\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/loan/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "documents", "{{document_id}}"]
+            },
+            "description": "Actualiza metadatos de un documento (nombre o tipo)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Document",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "documents", "{{document_id}}"]
+            },
+            "description": "Elimina un documento del sistema."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Documents by Type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/documents/type/identity",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "documents", "type", "identity"]
+            },
+            "description": "Obtiene documentos filtrados por tipo (identity, income_proof, etc.)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Documents by Request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/requests/{{request_id}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests", "{{request_id}}", "documents"]
+            },
+            "description": "Obtiene todos los documentos adjuntos a una solicitud específica."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Documents by Request (Full)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/requests/{{request_id}}/documents/full",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "requests", "{{request_id}}", "documents", "full"]
+            },
+            "description": "Obtiene documentos con datos completos de la relación."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Document Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loan/documents/statistics/all",
+              "host": ["{{base_url}}"],
+              "path": ["loan", "documents", "statistics", "all"]
+            },
+            "description": "Obtiene estadísticas: cantidad de documentos por tipo y tamaño total en MB."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints para gestión de documentos con upload, filtros y estadísticas"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Script global ejecutado antes de cada request",
+          "console.log('Executing request to:', pm.request.url);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Test global para validar respuestas exitosas",
+          "pm.test('Status code is 200 or 201', function() {",
+          "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+          "});"
+        ]
+      }
+    }
+  ]
+}
